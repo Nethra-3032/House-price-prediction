@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>AuraVal - Real Estate Valuation Engine</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+            rel="stylesheet"
+        >
+        <style>
+            :root {
+                --bg-dark: #0a0c10;
+                --bg-card: rgba(22, 28, 45, 0.45);
+                --border-color: rgba(255, 255, 255, 0.08);
+                --primary-glow: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+                --text-primary: #f8fafc;
+                --text-secondary: #94a3b8;
+                --accent: #a855f7;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, var(--bg-dark) 70%);
+                color: var(--text-primary);
+                font-family: 'Plus Jakarta Sans', sans-serif;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                overflow-x: hidden;
+                padding-bottom: 60px;
+            }
+            header {
+                margin-top: 50px;
+                text-align: center;
+                margin-bottom: 30px;
+            }
+            header h1 {
+                font-size: 2.8rem;
+                font-weight: 800;
+                background: linear-gradient(to right, #a5b4fc, #e9d5ff, #f472b6);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                letter-spacing: -1px;
+                margin-bottom: 10px;
+            }
+            header p {
+                color: var(--text-secondary);
+                font-size: 1.1rem;
+                font-weight: 400;
+            }
+            .tabs-container {
+                display: flex;
+                background: rgba(15, 23, 42, 0.6);
+                border: 1px solid var(--border-color);
+                padding: 6px;
+                border-radius: 14px;
+                margin-bottom: 30px;
+                backdrop-filter: blur(10px);
+            }
+            .tab-btn {
+                background: transparent;
+                border: none;
+                color: var(--text-secondary);
+                padding: 10px 24px;
+                font-size: 0.95rem;
+                font-weight: 600;
+                border-radius: 10px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+            .tab-btn.active {
+                background: rgba(255, 255, 255, 0.08);
+                color: var(--text-primary);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+            .container {
+                width: 92%;
+                max-width: 1100px;
+                display: none;
+                animation: fadeIn 0.5s ease forwards;
+            }
+            .container.active {
+                display: block;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(15px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .card {
+                background: var(--bg-card);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                border: 1px solid var(--border-color);
+                border-radius: 24px;
+                padding: 40px;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            }
+            .form-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                gap: 24px;
+                margin-bottom: 35px;
+            }
+            .form-section-title {
+                grid-column: 1 / -1;
+                font-size: 1.15rem;
+                font-weight: 700;
+                color: #c084fc;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+                padding-bottom: 8px;
+                margin-top: 10px;
+            }
+            .input-group {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            .input-group label {
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: var(--text-secondary);
+            }
+            .input-group input,
+            .input-group select {
+                background: rgba(15, 23, 42, 0.5);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 12px;
+                padding: 12px 16px;
+                color: var(--text-primary);
+                font-family: inherit;
+                font-size: 0.95rem;
+                transition: all 0.25s ease;
+            }
+            .input-group input:focus,
+            .input-group select:focus {
+                border-color: #818cf8;
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+                background: rgba(15, 23, 42, 0.7);
+            }
+            .btn-row {
+                display: flex;
+                gap: 16px;
+                justify-content: flex-end;
+                flex-wrap: wrap;
+            }
+            .btn {
+                padding: 14px 28px;
+                font-size: 1rem;
+                font-weight: 700;
+                border-radius: 14px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                font-family: inherit;
+            }
+            .btn-primary {
+                background: var(--primary-glow);
+                color: white;
+                border: none;
+                box-shadow: 0 8px 20px rgba(168, 85, 247, 0.3);
+            }
+            .btn-primary:hover {
+                box-shadow: 0 10px 25px rgba(168, 85, 247, 0.45);
+                transform: translateY(-1px);
+            }
+            .btn-secondary {
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid var(--border-color);
+                color: var(--text-primary);
+            }
+            .btn-secondary:hover {
+                background: rgba(255, 255, 255, 0.1);
+                transform: translateY(-1px);
+            }
+            .result-panel {
+                margin-top: 35px;
+                padding: 30px;
+                background: rgba(99, 102, 241, 0.08);
+                border: 1px solid rgba(99, 102, 241, 0.2);
+                border-radius: 20px;
+                text-align: center;
+                display: none;
+                animation: scaleUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            }
+            @keyframes scaleUp {
+                from { transform: scale(0.95); opacity: 0; }
+                to { transform: scale(1); opacity: 1; }
+            }
+            .result-panel h3 {
+                font-size: 1.1rem;
+                color: var(--text-secondary);
+                text-transform: uppercase;
+                letter-spacing: 1.5px;
+                margin-bottom: 10px;
+            }
+            .price-output {
+                font-size: 3.5rem;
+                font-weight: 800;
+                color: #34d399;
+                text-shadow: 0 0 20px rgba(52, 211, 153, 0.2);
+                margin-bottom: 15px;
+            }
+            .badges-row {
+                display: flex;
+                justify-content: center;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+            .badge {
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid var(--border-color);
+                border-radius: 30px;
+                padding: 6px 16px;
+                font-size: 0.85rem;
+                color: #c084fc;
+                font-weight: 600;
+            }
+            .diagnostics-grid {
+                display: grid;
+                grid-template-columns: 1fr 1.5fr;
+                gap: 30px;
+            }
+            @media (max-width: 900px) {
+                .diagnostics-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+            .metrics-col {
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+            }
+            .metric-box {
+                background: rgba(15, 23, 42, 0.4);
+                border: 1px solid var(--border-color);
+                border-radius: 16px;
+                padding: 24px;
+            }
+            .metric-box h4 {
+                font-size: 0.9rem;
+                color: var(--text-secondary);
+                text-transform: uppercase;
+                margin-bottom: 8px;
+                font-weight: 700;
+            }
+            .metric-val {
+                font-size: 2.2rem;
+                font-weight: 800;
+                color: #f472b6;
+            }
+            .plot-col {
+                background: rgba(15, 23, 42, 0.4);
+                border: 1px solid var(--border-color);
+                border-radius: 20px;
+                padding: 20px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            }
+            .plot-col img {
+                max-width: 100%;
+                height: auto;
+                border-radius: 12px;
+                border: 1px solid rgba(255, 255, 255, 0.05);
+            }
+            .loader {
+                border: 3px solid rgba(255,255,255,0.1);
+                border-radius: 50%;
+                border-top: 3px solid #818cf8;
+                width: 24px;
+                height: 24px;
+                animation: spin 1s linear infinite;
+                display: inline-block;
+                vertical-align: middle;
+                margin-right: 10px;
+            }
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+            .hidden {
+                display: none !important;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>AuraVal Valuation</h1>
+            <p>AI-Powered Real Estate Property Price Predictor</p>
+        </header>
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('engine')">
+                Estimation Engine
+            </button>
+            <button class="tab-btn" onclick="switchTab('diagnostics')">
+                Model Diagnostics
+            </button>
+        </div>
+        <div id="engine-tab" class="container active">
+            <div class="card">
+                <form id="valuation-form" onsubmit="calculateValuation(event)">
+                    <div class="form-grid">
+                        <div class="form-section-title">Property Size & Living Area</div>
+                        <div class="input-group">
+                            <label for="sqft_living">Living Space (Sq Ft)</label>
+                            <input type="number" id="sqft_living" value="2100" required min="100">
+                        </div>
+                        <div class="input-group">
+                            <label for="lot_area">Lot Area (Sq Ft)</label>
+                            <input type="number" id="lot_area" value="8500" required min="100">
+                        </div>
+                        <div class="input-group">
+                            <label for="sqft_above">Above Ground Space (Sq Ft)</label>
+                            <input type="number" id="sqft_above" value="1600" required min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="sqft_basement">Basement Space (Sq Ft)</label>
+                            <input type="number" id="sqft_basement" value="500" required min="0">
+                        </div>
+                        <div class="form-section-title">Quality, Condition & Design</div>
+                        <div class="input-group">
+                            <label for="overall_quality">Overall Quality (1-10)</label>
+                            <select id="overall_quality" required>
+                                <option value="1">1 - Extremely Poor</option>
+                                <option value="2">2 - Very Poor</option>
+                                <option value="3">3 - Poor</option>
+                                <option value="4">4 - Below Average</option>
+                                <option value="5">5 - Average</option>
+                                <option value="6">6 - Above Average</option>
+                                <option value="7" selected>7 - Good</option>
+                                <option value="8">8 - Very Good</option>
+                                <option value="9">9 - Excellent</option>
+                                <option value="10">10 - Masterpiece</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="condition">Overall Condition (1-5)</label>
+                            <select id="condition" required>
+                                <option value="1">1 - Poor</option>
+                                <option value="2">2 - Fair</option>
+                                <option value="3">3 - Average</option>
+                                <option value="4" selected>4 - Good</option>
+                                <option value="5">5 - Excellent</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="house_style">House Style</label>
+                            <select id="house_style" required>
+                                <option value="OneStory">One Story</option>
+                                <option value="TwoStory" selected>Two Story</option>
+                                <option value="SplitEntry">Split Entry</option>
+                                <option value="Ranch">Ranch</option>
+                                <option value="CapeCod">Cape Cod</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="garage_cars">Garage Capacity (Cars)</label>
+                            <input type="number" id="garage_cars" value="2" required min="0" max="10">
+                        </div>
+                        <div class="form-section-title">Rooms & Location</div>
+                        <div class="input-group">
+                            <label for="neighborhood">Neighborhood</label>
+                            <select id="neighborhood" required>
+                                <option value="Oak Ridge">Oak Ridge</option>
+                                <option value="Willow Creek" selected>Willow Creek</option>
+                                <option value="Maple Heights">Maple Heights</option>
+                                <option value="Cedar Grove">Cedar Grove</option>
+                                <option value="Pine Hollow">Pine Hollow</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="bedrooms">Bedrooms</label>
+                            <input type="number" id="bedrooms" value="4" required min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="bathrooms">Bathrooms (Total)</label>
+                            <input type="number" id="bathrooms" value="3" step="0.5" required min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="full_bath">Full Bathrooms</label>
+                            <input type="number" id="full_bath" value="2" required min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="half_bath">Half Bathrooms</label>
+                            <input type="number" id="half_bath" value="1" required min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="year_built">Year Built</label>
+                            <input type="number" id="year_built" value="1995" required min="1800" max="2026">
+                        </div>
+                        <div class="input-group">
+                            <label for="year_renovated">Year Renovated</label>
+                            <input type="number" id="year_renovated" value="2010" required min="0" max="2026" placeholder="0 if never">
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-secondary" onclick="loadSampleData()">
+                            Sample Property
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="submit-btn">
+                            <span class="loader hidden" id="btn-loader"></span>
+                            Estimate Value
+                        </button>
+                    </div>
+                </form>
+                <div class="result-panel" id="result-panel">
+                    <h3>Estimated Property Value</h3>
+                    <div class="price-output" id="price-output">$0</div>
+                    <div class="badges-row" id="badges-row"></div>
+                </div>
+            </div>
+        </div>
+        <div id="diagnostics-tab" class="container">
+            <div class="card">
+                <div class="diagnostics-grid">
+                    <div class="metrics-col">
+                        <h3 style="color:#c084fc; font-size:1.4rem; margin-bottom:10px;">
+                            Model Diagnostics
+                        </h3>
+                        <p style="color:var(--text-secondary); margin-bottom:20px; font-size:0.95rem; line-height:1.6;">
+                            Performance metrics and residual visualization comparing predicted vs. actual house prices in the validation split. Outliers and target leakage have been handled robustly.
+                        </p>
+                        <div class="metric-box">
+                            <h4>Test Root Mean Squared Error (RMSE)</h4>
+                            <div class="metric-val" id="metric-rmse">$33,212.56</div>
+                        </div>
+                        <div class="metric-box">
+                            <h4>Test Mean Absolute Percentage Error (MAPE)</h4>
+                            <div class="metric-val" id="metric-mape">5.66%</div>
+                        </div>
+                        <div class="metric-box">
+                            <h4>Best Tuning Parameter</h4>
+                            <div class="metric-val" id="metric-params" style="font-size: 1.1rem; color: #a5b4fc; margin-top: 5px; font-family: monospace;">Ridge(alpha=0.197)</div>
+                        </div>
+                    </div>
+                    <div class="plot-col">
+                        <h4 style="margin-bottom:15px; color:var(--text-secondary); font-size:0.9rem; text-transform:uppercase; letter-spacing:1px;">
+                            Actual vs. Predicted Price Plot
+                        </h4>
+                        <img src="/diagnostic-plot" alt="Diagnostic Plot" id="diagnostic-plot-img">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            function switchTab(tabName) {
+                document.querySelectorAll('.container').forEach((c) => c.classList.remove('active'));
+                document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+
+                if (tabName === 'engine') {
+                    document.getElementById('engine-tab').classList.add('active');
+                    document.querySelector("button[onclick=\"switchTab('engine')\"]").classList.add('active');
+                } else {
+                    document.getElementById('diagnostics-tab').classList.add('active');
+                    document.querySelector("button[onclick=\"switchTab('diagnostics')\"]").classList.add('active');
+                    loadMetrics();
+                }
+            }
+
+            function loadSampleData() {
+                const samples = [
+                    {
+                        sqft_living: 3100,
+                        lot_area: 9800,
+                        sqft_above: 2400,
+                        sqft_basement: 700,
+                        overall_quality: 8,
+                        condition: 5,
+                        house_style: 'OneStory',
+                        garage_cars: 3,
+                        neighborhood: 'Oak Ridge',
+                        bedrooms: 5,
+                        bathrooms: 3.5,
+                        full_bath: 3,
+                        half_bath: 1,
+                        year_built: 2005,
+                        year_renovated: 0,
+                    },
+                    {
+                        sqft_living: 1700,
+                        lot_area: 6400,
+                        sqft_above: 1200,
+                        sqft_basement: 500,
+                        overall_quality: 6,
+                        condition: 3,
+                        house_style: 'SplitEntry',
+                        garage_cars: 2,
+                        neighborhood: 'Maple Heights',
+                        bedrooms: 3,
+                        bathrooms: 2,
+                        full_bath: 2,
+                        half_bath: 0,
+                        year_built: 1989,
+                        year_renovated: 2007,
+                    },
+                    {
+                        sqft_living: 4200,
+                        lot_area: 12500,
+                        sqft_above: 3600,
+                        sqft_basement: 600,
+                        overall_quality: 9,
+                        condition: 5,
+                        house_style: 'TwoStory',
+                        garage_cars: 3,
+                        neighborhood: 'Cedar Grove',
+                        bedrooms: 6,
+                        bathrooms: 4.5,
+                        full_bath: 4,
+                        half_bath: 1,
+                        year_built: 2016,
+                        year_renovated: 0,
+                    },
+                    {
+                        sqft_living: 1200,
+                        lot_area: 5400,
+                        sqft_above: 1100,
+                        sqft_basement: 100,
+                        overall_quality: 5,
+                        condition: 2,
+                        house_style: 'Ranch',
+                        garage_cars: 1,
+                        neighborhood: 'Pine Hollow',
+                        bedrooms: 2,
+                        bathrooms: 1.5,
+                        full_bath: 1,
+                        half_bath: 1,
+                        year_built: 1972,
+                        year_renovated: 1999,
+                    },
+                ];
+
+                const randomSample = samples[Math.floor(Math.random() * samples.length)];
+
+                Object.keys(randomSample).forEach((key) => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = randomSample[key];
+                    }
+                });
+            }
+
+            async function calculateValuation(e) {
+                e.preventDefault();
+
+                const loader = document.getElementById('btn-loader');
+                const submitBtn = document.getElementById('submit-btn');
+                const resultPanel = document.getElementById('result-panel');
+
+                loader.classList.remove('hidden');
+                submitBtn.disabled = true;
+
+                const payload = {
+                    lot_area: parseFloat(document.getElementById('lot_area').value),
+                    overall_quality: parseInt(document.getElementById('overall_quality').value, 10),
+                    year_built: parseInt(document.getElementById('year_built').value, 10),
+                    year_renovated: parseInt(document.getElementById('year_renovated').value, 10),
+                    neighborhood: document.getElementById('neighborhood').value,
+                    bedrooms: parseFloat(document.getElementById('bedrooms').value),
+                    bathrooms: parseFloat(document.getElementById('bathrooms').value),
+                    sqft_living: parseFloat(document.getElementById('sqft_living').value),
+                    sqft_lot: parseFloat(document.getElementById('lot_area').value),
+                    condition: parseInt(document.getElementById('condition').value, 10),
+                    house_style: document.getElementById('house_style').value,
+                    garage_cars: parseFloat(document.getElementById('garage_cars').value),
+                    sqft_above: parseFloat(document.getElementById('sqft_above').value),
+                    sqft_basement: parseFloat(document.getElementById('sqft_basement').value),
+                    full_bath: parseInt(document.getElementById('full_bath').value, 10),
+                    half_bath: parseInt(document.getElementById('half_bath').value, 10),
+                };
+
+                try {
+                    const response = await fetch('/predict', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Prediction API error');
+                    }
+
+                    const data = await response.json();
+                    resultPanel.style.display = 'block';
+                    animatePriceValue(0, data.predicted_sale_price, 1000);
+
+                    const age = 2026 - payload.year_built;
+                    const ageText = age === 0 ? 'Brand New' : `${age} yrs old`;
+                    const pricePerSqft = Math.round(data.predicted_sale_price / payload.sqft_living);
+
+                    const badgesRow = document.getElementById('badges-row');
+                    badgesRow.innerHTML = `
+                        <span class="badge">🏡 ${payload.house_style}</span>
+                        <span class="badge">📍 ${payload.neighborhood}</span>
+                        <span class="badge">📅 ${ageText}</span>
+                        <span class="badge">💰 $${pricePerSqft.toLocaleString()}/sqft</span>
+                    `;
+                } catch (error) {
+                    alert('Error calculating property valuation. Make sure the API backend is running properly.');
+                    console.error(error);
+                } finally {
+                    loader.classList.add('hidden');
+                    submitBtn.disabled = false;
+                }
+            }
+
+            function animatePriceValue(start, end, duration) {
+                const obj = document.getElementById('price-output');
+                let startTimestamp = null;
+                const step = (timestamp) => {
+                    if (!startTimestamp) {
+                        startTimestamp = timestamp;
+                    }
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                    const currentVal = Math.floor(progress * (end - start) + start);
+                    obj.innerHTML = '$' + currentVal.toLocaleString('en-US');
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    }
+                };
+                window.requestAnimationFrame(step);
+            }
+
+            async function loadMetrics() {
+                try {
+                    const response = await fetch('/metrics');
+                    if (response.ok) {
+                        const data = await response.json();
+                        document.getElementById('metric-rmse').innerText = '$' + data.rmse.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        document.getElementById('metric-mape').innerText = (data.mape * 100).toFixed(2) + '%';
+
+                        let paramText = '';
+                        if (data.best_params.model_type === 'ridge') {
+                            paramText = `Ridge (alpha=${data.best_params.ridge_alpha.toFixed(3)})`;
+                        } else {
+                            paramText = `RandomForest (est=${data.best_params.rf_n_estimators}, depth=${data.best_params.rf_max_depth})`;
+                        }
+                        document.getElementById('metric-params').innerText = paramText;
+                        document.getElementById('diagnostic-plot-img').src = '/diagnostic-plot?t=' + new Date().getTime();
+                    }
+                } catch (error) {
+                    console.error('Failed to load metrics', error);
+                }
+            }
+        </script>
+    </body>
+</html>

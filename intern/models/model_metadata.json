@@ -1,0 +1,10 @@
+{
+  "neighborhood_price_per_sqft": {
+    "Cedar Grove": 260.3583176280022,
+    "Maple Heights": 244.0483230478556,
+    "Oak Ridge": 229.0762394683343,
+    "Pine Hollow": 259.5595617696921,
+    "Willow Creek": 246.33817444679968
+  },
+  "default_price_per_sqft": 247.8761232721368
+}

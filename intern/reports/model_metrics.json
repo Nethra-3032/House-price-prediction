@@ -1,0 +1,6 @@
+{
+  "rmse": 33212.40238339581,
+  "mape": 0.056553158502591926,
+  "diagnostics_path": "C:\\Users\\Admin\\OneDrive\\Desktop\\intern\\reports\\predicted_vs_actual.png",
+  "best_params": {}
+}
